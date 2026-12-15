@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>마음성장 프로그램 운영 설문</title>
+<style>
+  :root{
+    --accent:#1F5C4D; --accent-l:#2E7D68; --accent-bg:#EAF2F0;
+    --bg:#F6F8F7; --card:#FFFFFF; --text:#1C2420; --muted:#6B7A74;
+    --line:#DDE5E2; --warn:#B4541F;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Malgun Gothic","맑은 고딕",system-ui,sans-serif;
+    line-height:1.6;font-size:16px}
+  .wrap{max-width:720px;margin:0 auto;padding:16px 16px 60px}
+
+  header{background:var(--accent);color:#fff;padding:22px 16px;text-align:center}
+  header h1{margin:0;font-size:20px;letter-spacing:-.4px}
+  header p{margin:6px 0 0;font-size:13px;opacity:.85}
+
+  .bar{position:sticky;top:0;z-index:20;background:var(--bg);padding:10px 0 6px;border-bottom:1px solid var(--line)}
+  .bar .track{height:6px;background:var(--line);border-radius:99px;overflow:hidden}
+  .bar .fill{height:100%;background:var(--accent-l);width:0;transition:width .25s}
+  .bar .lbl{font-size:12px;color:var(--muted);margin-top:6px;display:flex;justify-content:space-between}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin:14px 0}
+  .card h2{margin:0 0 4px;font-size:17px;color:var(--accent)}
+  .card .sub{margin:0 0 14px;font-size:13px;color:var(--muted)}
+
+  .q{margin:0 0 22px;padding-bottom:4px}
+  .q:last-child{margin-bottom:4px}
+  .q .qt{font-weight:600;font-size:15.5px;margin-bottom:4px;display:block}
+  .q .qh{font-size:13px;color:var(--muted);margin-bottom:8px}
+  .req{color:var(--warn);font-size:13px;margin-left:3px}
+
+  label.opt{display:flex;align-items:center;gap:10px;padding:11px 12px;border:1px solid var(--line);
+    border-radius:9px;margin-bottom:7px;cursor:pointer;background:#fff;font-size:15px;transition:.12s}
+  label.opt:hover{border-color:var(--accent-l)}
+  label.opt input{accent-color:var(--accent);width:18px;height:18px;margin:0;flex:none}
+  label.opt.on{border-color:var(--accent);background:var(--accent-bg)}
+
+  .scale{display:flex;gap:6px}
+  .scale label{flex:1;text-align:center;border:1px solid var(--line);border-radius:9px;padding:9px 2px;
+    cursor:pointer;background:#fff;font-size:13px;transition:.12s}
+  .scale label.on{border-color:var(--accent);background:var(--accent);color:#fff}
+  .scale label input{display:none}
+  .scale label b{display:block;font-size:17px;margin-bottom:1px}
+  .scale-ends{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:5px}
+
+  textarea{width:100%;min-height:84px;border:1px solid var(--line);border-radius:9px;padding:11px;
+    font-family:inherit;font-size:15px;resize:vertical;background:#fff}
+  textarea:focus,select:focus{outline:2px solid var(--accent-l);outline-offset:-1px}
+
+  .btns{display:flex;gap:10px;margin-top:20px}
+  button{flex:1;padding:14px;border:none;border-radius:10px;font-size:16px;font-weight:600;
+    cursor:pointer;font-family:inherit;transition:.12s}
+  .primary{background:var(--accent);color:#fff}
+  .primary:hover{background:var(--accent-l)}
+  .primary:disabled{background:#9FB3AC;cursor:default}
+  .ghost{background:#fff;color:var(--accent);border:1px solid var(--line);flex:0 0 32%}
+  .ghost:hover{border-color:var(--accent)}
+
+  .pick{display:grid;gap:12px;margin-top:8px}
+  .pick button{padding:22px 16px;text-align:left;background:#fff;border:1px solid var(--line);color:var(--text)}
+  .pick button:hover{border-color:var(--accent)}
+  .pick b{display:block;font-size:17px;color:var(--accent);margin-bottom:3px}
+  .pick span{font-size:13.5px;color:var(--muted);font-weight:400}
+
+  .notice{background:var(--accent-bg);border:1px solid #C9DED8;border-radius:10px;padding:14px;
+    font-size:13.5px;color:#2A4A41;margin:14px 0}
+  .err{background:#FBEDE6;border-color:#EBC9B6;color:#8A3F17}
+
+  .done{text-align:center;padding:50px 20px}
+  .done .ic{font-size:46px;margin-bottom:10px}
+  .done h2{color:var(--accent);margin:0 0 8px}
+
+  /* 관리자 */
+  .adm-row{display:flex;gap:8px;margin-bottom:14px}
+  .adm-row input{flex:1;padding:12px;border:1px solid var(--line);border-radius:9px;font-size:15px;font-family:inherit}
+  .adm-row button{flex:0 0 100px}
+  .stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-bottom:16px}
+  .stat div{background:var(--accent-bg);border-radius:10px;padding:12px;text-align:center}
+  .stat b{display:block;font-size:24px;color:var(--accent)}
+  .stat span{font-size:12.5px;color:var(--muted)}
+  .res{margin-bottom:22px}
+  .res h3{font-size:14.5px;margin:0 0 9px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+  .rrow{display:flex;align-items:center;gap:8px;margin-bottom:5px;font-size:13.5px}
+  .rrow .nm{flex:0 0 42%;text-align:right;color:var(--muted);word-break:keep-all}
+  .rrow .bg{flex:1;background:var(--line);border-radius:99px;height:19px;position:relative;overflow:hidden}
+  .rrow .bg i{position:absolute;inset:0 auto 0 0;background:var(--accent-l);border-radius:99px}
+  .rrow .vl{flex:0 0 62px;font-size:12.5px;color:var(--muted)}
+  .avg{font-size:13px;color:var(--accent);font-weight:600;margin-bottom:7px}
+  .texts{background:#fff;border:1px solid var(--line);border-radius:9px;padding:12px;
+    max-height:260px;overflow:auto;font-size:13.5px}
+  .texts p{margin:0 0 9px;padding-bottom:9px;border-bottom:1px dashed var(--line)}
+  .texts p:last-child{margin:0;padding:0;border:0}
+  .tabs{display:flex;gap:6px;margin-bottom:14px}
+  .tabs button{padding:10px;font-size:14px;background:#fff;border:1px solid var(--line);color:var(--muted)}
+  .tabs button.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+  .hide{display:none}
+  .foot{text-align:center;font-size:12px;color:var(--muted);margin-top:28px}
+  .foot a{color:var(--muted)}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>청소년 마음성장 프로그램 운영 설문</h1>
+  <p>대룡중학교 · 2026학년도 2학기</p>
+</header>
+
+<div class="wrap">
+  <div id="app"></div>
+  <div class="foot">응답은 익명으로 처리되며 프로그램 운영 개선에만 사용됩니다.<br>
+    <a href="#admin" style="opacity:.45">·</a></div>
+</div>
+
+<script type="module">
+/* ─────────────────────────────────────────────────────────
+   ① Firebase 설정 — 콘솔에서 복사한 값으로 교체하세요
+   ───────────────────────────────────────────────────────── */
+/* ※ apiKey는 콘솔 화면에서 옮겨 적은 값입니다.
+      Firebase 콘솔의 복사 아이콘으로 복사한 값과 한 글자씩 맞는지 확인해 주세요. */
+const firebaseConfig = {
+  apiKey:            "AIzaSyDmNzR_cdyhX6lg4UnnMfFq6qpCUYRRbe0",
+  authDomain:        "uniform-survey-32781.firebaseapp.com",
+  projectId:         "uniform-survey-32781",
+  storageBucket:     "uniform-survey-32781.firebasestorage.app",
+  messagingSenderId: "90601800342",
+  appId:             "1:90601800342:web:03d57b3137df9b3342b8b7"
+};
+const ADMIN_PW = "daeryong2026";          // 결과 조회 비밀번호 (바꿔 주세요)
+const COL = "mindgrowth_2026";            // Firestore 컬렉션 이름
+
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, addDoc, getDocs, serverTimestamp }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+let db = null;
+try { db = getFirestore(initializeApp(firebaseConfig)); }
+catch (e) { console.error("Firebase 초기화 실패", e); }
+
+/* ─────────────────────────────────────────────────────────
+   ② 설문 문항
+   ───────────────────────────────────────────────────────── */
+const L5 = ["전혀 아니다","아니다","보통","그렇다","매우 그렇다"];
+const SAT = ["전혀 만족하지 않음","만족하지 않음","보통","만족","매우 만족"];
+
+const STUDENT = [
+  { title:"기본 정보", sub:"이름은 쓰지 않습니다.", qs:[
+    { id:"grade", type:"one", req:true, q:"학년",
+      opts:["1학년","2학년","3학년"] },
+  ]},
+
+  { title:"Ⅰ. 조회 시간 마음근력 훈련", sub:"매일 아침 조회 시간에 했던 호흡·명상 훈련입니다.", qs:[
+    { id:"m_freq", type:"one", req:true, q:"조회 시간 훈련에 얼마나 참여했나요?",
+      opts:["거의 매일 했다","절반 정도 했다","가끔 했다","거의 하지 않았다"] },
+    { id:"m_sat", type:"scale", req:true, q:"조회 시간 훈련은 얼마나 만족스러웠나요?", labels:SAT },
+    { id:"m_good", type:"many", q:"훈련을 하면서 도움이 된 점을 모두 골라 주세요.",
+      hint:"없으면 맨 아래를 고르세요.",
+      opts:["마음이 차분해졌다","1교시 수업에 집중이 잘 됐다","잠이 깨고 정신이 맑아졌다",
+            "화나 불안이 덜해졌다","아침에 교실 분위기가 조용해졌다","특별히 도움이 되지 않았다"] },
+    { id:"m_best", type:"one", q:"가장 기억에 남거나 좋았던 훈련은?",
+      opts:["호흡 알아차리기","미주신경 자극 호흡","감사 훈련","산 시각화","뇌신경계 이완(턱·어깨·눈)",
+            "내부감각 훈련(심장박동 등)","서서 하는 훈련","호흡 격관","잘 기억나지 않는다"] },
+    { id:"m_hard", type:"many", q:"힘들거나 아쉬웠던 점이 있다면 모두 골라 주세요.",
+      opts:["졸리거나 집중이 안 됐다","주변이 시끄러워 집중이 어려웠다","무엇을 하는지 잘 몰랐다",
+            "매일 하니 지루했다","시간이 아까웠다","딱히 없다"] },
+  ]},
+
+  { title:"Ⅱ. 창의적 체험활동 수업", sub:"한 달에 한 번, 20분씩 했던 네 번의 활동입니다.", qs:[
+    { id:"c_join", type:"many", q:"참여한 활동을 모두 골라 주세요.",
+      opts:["1차시 감사일기","2차시 단점 타파","3차시 강점 발견과 존중","4차시 자기 가치 확인",
+            "참여한 기억이 없다"] },
+    { id:"c_sat", type:"scale", req:true, q:"창의적 체험활동 수업은 얼마나 만족스러웠나요?", labels:SAT },
+    { id:"c_best", type:"one", q:"가장 좋았던 활동은?",
+      opts:["1차시 감사일기","2차시 단점 타파","3차시 강점 발견과 존중","4차시 자기 가치 확인",
+            "딱히 없다"] },
+    { id:"c_time", type:"one", q:"한 번에 20분씩 한 것은 어땠나요?",
+      opts:["너무 짧아서 아쉬웠다","조금 짧았다","적당했다","조금 길었다","너무 길었다"] },
+  ]},
+
+  { title:"Ⅲ. 감사노트(오늘의 마음 기록)", sub:"집에서 자기 전에 쓰도록 했던 기록입니다.", qs:[
+    { id:"g_freq", type:"one", req:true, q:"감사노트를 얼마나 자주 썼나요?",
+      opts:["거의 매일 썼다","일주일에 3~4번 썼다","일주일에 1~2번 썼다","거의 쓰지 않았다","한 번도 쓰지 않았다"] },
+    { id:"g_why", type:"many", q:"자주 쓰지 못했다면 그 이유는? (자주 쓴 사람은 넘어가세요)",
+      opts:["깜빡 잊어버려서","귀찮아서","쓸 내용이 떠오르지 않아서","노트를 잃어버리거나 안 가져와서",
+            "왜 써야 하는지 모르겠어서","시간이 없어서"] },
+    { id:"g_sat", type:"scale", req:true, q:"감사노트 쓰기는 얼마나 만족스러웠나요?", labels:SAT },
+    { id:"g_eff", type:"scale", q:"감사노트를 쓰면서 하루를 돌아보는 데 도움이 되었다.", labels:L5 },
+  ]},
+
+  { title:"Ⅳ. 나의 변화", sub:"프로그램을 시작하기 전과 비교해 주세요.", qs:[
+    { id:"v1", type:"scale", q:"화가 나거나 불안할 때 마음을 가라앉히기가 전보다 쉬워졌다.", labels:L5 },
+    { id:"v2", type:"scale", q:"친구들과 지내는 것이 전보다 편해졌다.", labels:L5 },
+    { id:"v3", type:"scale", q:"나 자신을 전보다 긍정적으로 보게 되었다.", labels:L5 },
+    { id:"v4", type:"scale", q:"실제로 긴장되는 상황에서 호흡 훈련을 써본 적이 있다.", labels:L5 },
+  ]},
+
+  { title:"Ⅴ. 내년 운영에 대한 의견", sub:"여러분의 답이 내년 운영 여부를 정하는 데 쓰입니다.", qs:[
+    { id:"n_want", type:"scale", req:true, q:"내년에도 이 프로그램을 하면 좋겠나요?",
+      labels:["전혀 안 했으면 좋겠다","안 했으면 좋겠다","상관없다","하면 좋겠다","꼭 했으면 좋겠다"] },
+    { id:"n_keep", type:"many", q:"내년에 한다면 어떤 것을 남기면 좋을까요? 모두 골라 주세요.",
+      opts:["조회 시간 훈련","창의적 체험활동 수업","감사노트 쓰기","전부 다","전부 안 했으면 좋겠다"] },
+    { id:"n_rec", type:"scale", q:"후배들에게 이 프로그램을 추천하고 싶다.", labels:L5 },
+    { id:"n_fix", type:"text", q:"바뀌었으면 하는 점이나 하고 싶은 말을 자유롭게 적어 주세요.",
+      hint:"선생님들이 모두 읽어 봅니다. 솔직하게 적어 주세요." },
+  ]},
+];
+
+const TEACHER = [
+  { title:"기본 정보", qs:[
+    { id:"t_role", type:"one", req:true, q:"담당 학년",
+      opts:["1학년 담임","2학년 담임","3학년 담임","비담임·기타"] },
+  ]},
+  { title:"Ⅰ. 조회 시간 훈련 운영", qs:[
+    { id:"t_m_freq", type:"one", req:true, q:"조회 시간 훈련을 어느 정도 실시하셨나요?",
+      opts:["거의 매일","주 3~4회","주 1~2회","거의 못 했다"] },
+    { id:"t_m_load", type:"scale", req:true, q:"조회 시간 훈련 운영의 부담 정도는?",
+      labels:["전혀 부담 없었다","부담 적었다","보통","부담되었다","매우 부담되었다"] },
+    { id:"t_m_block", type:"many", q:"실시에 걸림돌이 된 것을 모두 골라 주세요.",
+      opts:["조회 시간이 너무 짧음","전달사항이 많아 시간 확보 어려움","학생들이 집중하지 않음",
+            "음원 재생 환경(기기·스피커) 문제","지각생·등교 지도와 겹침","진행 방법이 익숙지 않음","특별히 없음"] },
+    { id:"t_m_react", type:"scale", q:"학생들의 반응은 어땠나요?",
+      labels:["매우 부정적","부정적","보통","긍정적","매우 긍정적"] },
+  ]},
+  { title:"Ⅱ. 창의적 체험활동(20분 운영)", qs:[
+    { id:"t_c_done", type:"many", q:"운영하신 차시를 모두 골라 주세요.",
+      opts:["1차시 감사일기","2차시 단점 타파","3차시 강점 발견과 존중","4차시 자기 가치 확인"] },
+    { id:"t_c_time", type:"one", req:true, q:"20분 운영은 어떠셨나요?",
+      opts:["20분으로 충분했다","조금 부족했지만 가능했다","많이 부족해 활동을 줄여야 했다","20분으로는 사실상 어려웠다"] },
+    { id:"t_c_hard", type:"one", q:"20분으로 운영하기 가장 어려웠던 차시는?",
+      opts:["1차시 감사일기","2차시 단점 타파","3차시 강점 발견과 존중","4차시 자기 가치 확인","특별히 없음"] },
+    { id:"t_c_mat", type:"scale", q:"제공된 담임교사용 안내자료(20분 운영안)는 도움이 되었다.", labels:L5 },
+  ]},
+  { title:"Ⅲ. 감사노트와 전반 평가", qs:[
+    { id:"t_g", type:"scale", q:"학생들의 감사노트 작성은 잘 이루어졌다고 보십니까?", labels:L5 },
+    { id:"t_eff", type:"scale", req:true, q:"프로그램이 학생들에게 도움이 되었다고 보십니까?", labels:L5 },
+    { id:"t_class", type:"scale", q:"학급 분위기에 긍정적인 영향이 있었다.", labels:L5 },
+  ]},
+  { title:"Ⅳ. 내년 운영 의견", qs:[
+    { id:"t_next", type:"one", req:true, q:"내년에도 이 프로그램을 운영하는 것에 대한 의견은?",
+      opts:["지금 방식 그대로 운영하면 좋겠다","내용을 조정해서 운영하면 좋겠다",
+            "일부(조회 또는 창체)만 운영하면 좋겠다","내년에는 운영하지 않았으면 좋겠다","판단하기 어렵다"] },
+    { id:"t_keep", type:"many", q:"내년에 한다면 유지할 것을 모두 골라 주세요.",
+      opts:["조회 시간 훈련","창의적 체험활동 수업","감사노트 쓰기","효과성 검증 연구 참여","전부 유지"] },
+    { id:"t_need", type:"many", q:"계속한다면 무엇이 보완되어야 할까요?",
+      opts:["차시별 운영 시간 확보","담임 연수·사전 안내 강화","활동지·음원 등 자료 보완",
+            "학생 동기 부여 방안","업무 분장상 담당 인력","가정 연계 안내 강화"] },
+    { id:"t_free", type:"text", q:"운영하시면서 느낀 점이나 건의 사항을 자유롭게 적어 주세요." },
+  ]},
+  { title:"Ⅴ. 심화연수 참석 조사", sub:"2027. 2. 16.(화) 라움미술관에서 마음성장 프로그램 심화연수가 진행됩니다.", qs:[
+    { id:"t_edu", type:"one", req:true, q:"심화연수에 참석할 의향이 있으신가요?",
+      opts:["참석하고 싶다","일정을 확인한 뒤 결정하고 싶다","참석이 어렵다"] },
+    { id:"t_edu_name", type:"text", q:"참석을 희망하거나 고려하신다면 성함을 적어 주세요.",
+      hint:"신청 취합에만 사용합니다. 이 문항에만 이름을 적으시면 되고, 비워 두셔도 됩니다." },
+  ]},
+];
+
+/* ─────────────────────────────────────────────────────────
+   ③ 화면
+   ───────────────────────────────────────────────────────── */
+const app = document.getElementById("app");
+const state = { kind:null, step:0, ans:{} };
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const form = () => state.kind === "teacher" ? TEACHER : STUDENT;
+
+function routeHash(){
+  if (location.hash === "#admin") renderAdminGate();
+  else renderPick();
+}
+addEventListener("hashchange", routeHash);
+
+function renderPick(){
+  state.kind = null; state.step = 0; state.ans = {};
+  app.innerHTML = `
+    <div class="card">
+      <h2>설문에 참여해 주셔서 감사합니다</h2>
+      <p class="sub">2026학년도 2학기에 운영한 「청소년 마음성장 프로그램」을
+        내년에도 운영할지 정하기 위한 설문입니다. 3~5분 정도 걸립니다.</p>
+      <div class="notice">
+        · 이름을 쓰지 않는 <b>익명 설문</b>입니다.<br>
+        · 어떻게 답해도 성적이나 학교생활에 아무 영향이 없습니다.<br>
+        · 솔직한 답이 가장 도움이 됩니다.
+      </div>
+      <div class="pick">
+        <button data-k="student"><b>학생용 설문</b><span>본교 재학생</span></button>
+        <button data-k="teacher"><b>교사용 설문</b><span>담임교사 및 운영 교사</span></button>
+      </div>
+    </div>`;
+  app.querySelectorAll(".pick button").forEach(b =>
+    b.onclick = () => { state.kind = b.dataset.k; state.step = 0; renderStep(); });
+}
+
+function renderStep(){
+  const F = form(), sec = F[state.step];
+  const pct = Math.round((state.step) / F.length * 100);
+  app.innerHTML = `
+    <div class="bar">
+      <div class="track"><div class="fill" style="width:${pct}%"></div></div>
+      <div class="lbl"><span>${esc(sec.title)}</span><span>${state.step+1} / ${F.length}</span></div>
+    </div>
+    <div class="card">
+      <h2>${esc(sec.title)}</h2>
+      ${sec.sub ? `<p class="sub">${esc(sec.sub)}</p>` : ""}
+      ${sec.qs.map(renderQ).join("")}
+      <div id="msg"></div>
+      <div class="btns">
+        ${state.step > 0 ? `<button class="ghost" id="prev">이전</button>` : ""}
+        <button class="primary" id="next">${state.step === F.length-1 ? "제출하기" : "다음"}</button>
+      </div>
+    </div>`;
+  bind(sec);
+  scrollTo({top:0, behavior:"instant"});
+}
+
+function renderQ(q){
+  const a = state.ans[q.id];
+  const head = `<span class="qt">${esc(q.q)}${q.req?'<span class="req">*</span>':""}</span>
+                ${q.hint?`<div class="qh">${esc(q.hint)}</div>`:""}`;
+  if (q.type === "scale"){
+    return `<div class="q" data-id="${q.id}" data-t="scale">${head}
+      <div class="scale">${q.labels.map((_,i)=>
+        `<label class="${a===i+1?"on":""}" data-v="${i+1}"><input type="radio" name="${q.id}"><b>${i+1}</b></label>`
+      ).join("")}</div>
+      <div class="scale-ends"><span>${esc(q.labels[0])}</span><span>${esc(q.labels[q.labels.length-1])}</span></div>
+    </div>`;
+  }
+  if (q.type === "text"){
+    return `<div class="q" data-id="${q.id}" data-t="text">${head}
+      <textarea placeholder="자유롭게 적어 주세요">${a?esc(a):""}</textarea></div>`;
+  }
+  const multi = q.type === "many";
+  return `<div class="q" data-id="${q.id}" data-t="${q.type}">${head}
+    ${q.opts.map(o=>{
+      const on = multi ? (a||[]).includes(o) : a===o;
+      return `<label class="opt ${on?"on":""}" data-v="${esc(o)}">
+        <input type="${multi?"checkbox":"radio"}" name="${q.id}" ${on?"checked":""}>
+        <span>${esc(o)}</span></label>`;
+    }).join("")}</div>`;
+}
+
+function bind(sec){
+  app.querySelectorAll(".q").forEach(box=>{
+    const id = box.dataset.id, t = box.dataset.t;
+    if (t === "text"){
+      box.querySelector("textarea").oninput = e => state.ans[id] = e.target.value.trim();
+      return;
+    }
+    if (t === "scale"){
+      box.querySelectorAll(".scale label").forEach(l => l.onclick = () => {
+        state.ans[id] = +l.dataset.v;
+        box.querySelectorAll(".scale label").forEach(x=>x.classList.toggle("on", x===l));
+      });
+      return;
+    }
+    box.querySelectorAll("label.opt").forEach(l => l.onclick = e => {
+      e.preventDefault();
+      const v = l.dataset.v;
+      if (t === "many"){
+        const cur = new Set(state.ans[id] || []);
+        cur.has(v) ? cur.delete(v) : cur.add(v);
+        state.ans[id] = [...cur];
+      } else state.ans[id] = v;
+      box.querySelectorAll("label.opt").forEach(x=>{
+        const on = t==="many" ? (state.ans[id]||[]).includes(x.dataset.v) : state.ans[id]===x.dataset.v;
+        x.classList.toggle("on", on);
+        x.querySelector("input").checked = on;
+      });
+    });
+  });
+
+  const nx = document.getElementById("next");
+  if (nx) nx.onclick = () => {
+    const miss = sec.qs.filter(q => q.req &&
+      (state.ans[q.id]===undefined || state.ans[q.id]==="" ||
+       (Array.isArray(state.ans[q.id]) && !state.ans[q.id].length)));
+    if (miss.length){
+      document.getElementById("msg").innerHTML =
+        `<div class="notice err">답하지 않은 필수 문항이 있습니다: ${miss.map(m=>esc(m.q)).join(" / ")}</div>`;
+      return;
+    }
+    if (state.step === form().length - 1) submit();
+    else { state.step++; renderStep(); }
+  };
+  const pv = document.getElementById("prev");
+  if (pv) pv.onclick = () => { state.step--; renderStep(); };
+}
+
+async function submit(){
+  const btn = document.getElementById("next");
+  btn.disabled = true; btn.textContent = "제출 중…";
+  try{
+    if (!db) throw new Error("Firebase 설정이 비어 있습니다.");
+    await addDoc(collection(db, COL), {
+      kind: state.kind, answers: state.ans,
+      createdAt: serverTimestamp(), ua: navigator.userAgent.slice(0,120)
+    });
+    try{ localStorage.setItem("mg_done_"+state.kind, "1"); }catch(e){}
+    app.innerHTML = `<div class="card done">
+      <div class="ic">✅</div><h2>제출되었습니다</h2>
+      <p class="sub">응답해 주셔서 감사합니다.<br>여러분의 의견은 내년 운영을 정하는 데 사용됩니다.</p>
+    </div>`;
+    scrollTo({top:0});
+  }catch(e){
+    console.error(e);
+    document.getElementById("msg").innerHTML =
+      `<div class="notice err">제출에 실패했습니다. 인터넷 연결을 확인하고 다시 눌러 주세요.<br>(${esc(e.message)})</div>`;
+    btn.disabled = false; btn.textContent = "제출하기";
+  }
+}
+
+/* ───────── 관리자 결과 보기 ───────── */
+function renderAdminGate(){
+  app.innerHTML = `<div class="card">
+    <h2>결과 조회</h2><p class="sub">운영 담당자용입니다.</p>
+    <div class="adm-row">
+      <input type="password" id="pw" placeholder="비밀번호">
+      <button class="primary" id="go">확인</button>
+    </div><div id="msg"></div></div>`;
+  const go = () => {
+    if (document.getElementById("pw").value === ADMIN_PW) loadResults();
+    else document.getElementById("msg").innerHTML = `<div class="notice err">비밀번호가 맞지 않습니다.</div>`;
+  };
+  document.getElementById("go").onclick = go;
+  document.getElementById("pw").onkeydown = e => { if (e.key === "Enter") go(); };
+}
+
+async function loadResults(){
+  app.innerHTML = `<div class="card"><p class="sub">불러오는 중…</p></div>`;
+  let rows = [];
+  try{
+    const snap = await getDocs(collection(db, COL));
+    snap.forEach(d => rows.push(d.data()));
+  }catch(e){
+    app.innerHTML = `<div class="card"><div class="notice err">불러오지 못했습니다. (${esc(e.message)})</div></div>`;
+    return;
+  }
+  const S = rows.filter(r=>r.kind==="student"), T = rows.filter(r=>r.kind==="teacher");
+  app.innerHTML = `
+    <div class="card">
+      <h2>설문 결과</h2>
+      <div class="stat">
+        <div><b>${rows.length}</b><span>전체 응답</span></div>
+        <div><b>${S.length}</b><span>학생</span></div>
+        <div><b>${T.length}</b><span>교사</span></div>
+      </div>
+      <div class="tabs">
+        <button class="on" data-v="student">학생 결과</button>
+        <button data-v="teacher">교사 결과</button>
+      </div>
+      <div id="rs"></div>
+      <div class="btns"><button class="ghost" id="csv" style="flex:1">CSV 내려받기</button></div>
+    </div>`;
+  const draw = k => document.getElementById("rs").innerHTML =
+    report(k==="student"?STUDENT:TEACHER, k==="student"?S:T);
+  draw("student");
+  app.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
+    app.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("on", x===b));
+    draw(b.dataset.v);
+  });
+  document.getElementById("csv").onclick = () => downloadCSV(rows);
+}
+
+function report(F, rows){
+  if (!rows.length) return `<p class="sub">응답이 없습니다.</p>`;
+  let html = "";
+  F.forEach(sec => sec.qs.forEach(q => {
+    const vals = rows.map(r => r.answers?.[q.id]).filter(v => v!==undefined && v!=="" &&
+      !(Array.isArray(v) && !v.length));
+    if (!vals.length) return;
+    html += `<div class="res"><h3>${esc(q.q)}</h3>`;
+    if (q.type === "text"){
+      html += `<div class="texts">${vals.map(v=>`<p>${esc(v)}</p>`).join("")}</div>`;
+    } else if (q.type === "scale"){
+      const avg = (vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(2);
+      html += `<div class="avg">평균 ${avg} / 5.00  (응답 ${vals.length}명)</div>`;
+      html += q.labels.map((lb,i)=>{
+        const n = vals.filter(v=>v===i+1).length;
+        return bar(`${i+1}. ${lb}`, n, vals.length);
+      }).join("");
+    } else {
+      const flat = q.type==="many" ? vals.flat() : vals;
+      html += q.opts.map(o => bar(o, flat.filter(v=>v===o).length, vals.length)).join("");
+      html += `<div class="avg" style="color:var(--muted);font-weight:400">응답 ${vals.length}명${q.type==="many"?" (복수 응답)":""}</div>`;
+    }
+    html += `</div>`;
+  }));
+  return html;
+}
+function bar(name, n, total){
+  const p = total ? Math.round(n/total*100) : 0;
+  return `<div class="rrow"><span class="nm">${esc(name)}</span>
+    <span class="bg"><i style="width:${p}%"></i></span>
+    <span class="vl">${n}명 ${p}%</span></div>`;
+}
+
+function downloadCSV(rows){
+  const keys = [...new Set(rows.flatMap(r => Object.keys(r.answers||{})))];
+  const head = ["구분", ...keys];
+  const body = rows.map(r => [r.kind, ...keys.map(k => {
+    const v = r.answers?.[k];
+    return v===undefined ? "" : Array.isArray(v) ? v.join(" | ") : String(v);
+  })]);
+  const csv = "﻿" + [head, ...body]
+    .map(r => r.map(c => `"${String(c).replace(/"/g,'""')}"`).join(",")).join("\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], {type:"text/csv"}));
+  a.download = `마음성장설문_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+}
+
+routeHash();
+</script>
+</body>
+</html>
